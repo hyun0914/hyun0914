@@ -1,0 +1,32 @@
+name: Debuggarden
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # 매일 09:00 (KST)
+  workflow_dispatch: # Actions 탭에서 바로 실행
+
+permissions:
+  contents: write # 만든 카드를 커밋하기 위해
+
+jobs:
+  chomp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hyun0914/debuggarden@main
+        with:
+          username: ${{ github.repository_owner }}
+          output: debuggarden.svg
+
+      - name: Commit card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debuggarden.svg
+          if git diff --cached --quiet; then
+            echo "변경 없음"
+          else
+            git commit -m "chore: Chomp 카드 갱신"
+            git push
+          fi
